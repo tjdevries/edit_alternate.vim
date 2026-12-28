@@ -75,6 +75,25 @@ Execute (Remove a named rule):
   " This shouldn't error
   AssertEqual v:true, edit_alternate#rule#clear('c', 'test_rule')
 
+Execute (Removing an earlier named rule keeps later named rules valid):
+  let FirstFunc = {f -> f . '.1'}
+  let SecondFunc = {f -> f . '.2'}
+  let ThirdFunc = {f -> f . '.3'}
+  call edit_alternate#rule#add('c', FirstFunc, 'first')
+  call edit_alternate#rule#add('c', SecondFunc, 'second')
+  call edit_alternate#rule#add('c', ThirdFunc, 'third')
+
+  call edit_alternate#rule#clear('c', 'first')
+
+  AssertEqual [SecondFunc, ThirdFunc], edit_alternate#rule#get('c')
+  AssertEqual v:null, edit_alternate#rule#get('c', 'first')
+  AssertEqual SecondFunc, edit_alternate#rule#get('c', 'second')
+  AssertEqual ThirdFunc, edit_alternate#rule#get('c', 'third')
+
+  call edit_alternate#rule#clear('c')
+  AssertEqual [], edit_alternate#rule#get('c')
+  AssertEqual [], edit_alternate#rule#get('c', 'second')
+
 Execute (Should be able to add universal rules):
   " TODO: Implement this test and the actual code.
   " This will not return a valid file

@@ -36,3 +36,8 @@ Execute (Test with long paths):
   let potential_oops = edit_alternate#oops(oops_name, oops_list)
   AssertEqual ['/tmp/file.h', '/tmp/file.c'], potential_oops
   AssertEqual '/tmp/file.c', edit_alternate#choose_oops(potential_oops, g:edit_alternate_file_list)
+
+Execute (Oops matches trailing dot literally and choose_oops uses file_options):
+  AssertEqual ['file.c'], edit_alternate#oops('file.', ['fileX', 'file_other.c', 'file.c'])
+  AssertEqual 'file.h', edit_alternate#choose_oops(['file.c', 'file.h'], ['.h', '.c'])
+  AssertEqual 'file.c', edit_alternate#choose_oops(['filexc', 'file.c'], ['.c'])
