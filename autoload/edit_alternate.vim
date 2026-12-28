@@ -71,7 +71,7 @@ function! edit_alternate#oops(filename, directory_list) abort
 
   let l:possible_results = []
   for l:possible_file in a:directory_list
-    if matchstr(l:possible_file, '^' . a:filename . '\a*') !=# ''
+    if stridx(l:possible_file, a:filename) == 0
       call add(l:possible_results, l:possible_file)
     endif
   endfor
@@ -88,9 +88,15 @@ function! edit_alternate#choose_oops(file_list, file_options) abort
     return a:file_list[0]
   endif
 
-  for l:ending in edit_alternate#conf#get('defaults', 'oops_order')
+  let l:endings = empty(a:file_options)
+        \ ? edit_alternate#conf#get('defaults', 'oops_order')
+        \ : a:file_options
+
+  for l:ending in l:endings
+    let l:ending_len = len(l:ending)
     for l:filename in a:file_list
-      if matchstr(l:filename, l:ending . '$') !=# ''
+      let l:name_len = len(l:filename)
+      if l:name_len >= l:ending_len && l:filename[l:name_len - l:ending_len :] ==# l:ending
         return l:filename
       endif
     endfor

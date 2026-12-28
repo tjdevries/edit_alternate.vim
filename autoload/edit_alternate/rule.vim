@@ -78,9 +78,18 @@ function! edit_alternate#rule#clear(...) abort
 
   if !is_named_rule
     silent! unlet s:configuration[extension]
+    silent! unlet s:named_configuration[extension]
   else
-    silent! unlet s:configuration[extension][s:named_configuration[extension][rule_name]]
-    silent! unlet s:named_configuration[extension][rule_name]
+    if has_key(s:named_configuration, extension) && has_key(s:named_configuration[extension], rule_name)
+      let removed_index = s:named_configuration[extension][rule_name]
+      silent! unlet s:configuration[extension][removed_index]
+      silent! unlet s:named_configuration[extension][rule_name]
+      for [existing_name, existing_index] in items(s:named_configuration[extension])
+        if existing_index > removed_index
+          let s:named_configuration[extension][existing_name] = existing_index - 1
+        endif
+      endfor
+    endif
   endif
 
   return v:true
